@@ -1,0 +1,6 @@
+FROM liquibase/liquibase:4.25
+
+# Add MySQL JDBC driver
+USER root
+RUN lpm add mysql --global
+USER liquibase
