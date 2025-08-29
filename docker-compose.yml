@@ -38,5 +38,36 @@ services:
       LIQUIBASE_COMMAND_USERNAME: app_user
       LIQUIBASE_COMMAND_PASSWORD: app_password
 
+  # Temporal Server
+  temporal:
+    image: temporalio/auto-setup:1.22.0
+    container_name: temporal-server
+    depends_on:
+      - mysql
+    environment:
+      - DB=mysql
+      - MYSQL_USER=root
+      - MYSQL_PWD=rootpassword
+      - MYSQL_SEEDS=mysql
+      - DYNAMIC_CONFIG_FILE_PATH=config/dynamicconfig/development-sql.yaml
+    ports:
+      - "7233:7233"
+    volumes:
+      - ./temporal-config:/etc/temporal/config/dynamicconfig
+    labels:
+      kompose.volume.type: configMap
+
+  # Temporal Web UI
+  temporal-web:
+    image: temporalio/web:2.18.0
+    container_name: temporal-web
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - "8088:8088"
+
 volumes:
   mysql_data:
